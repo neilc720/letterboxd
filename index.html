@@ -12,6 +12,7 @@
   <link rel="preload" href="assets/cinema.jpg" as="image" fetchpriority="low">
   <link rel="stylesheet" href="style.css">
   <script defer src="watchlist.js"></script>
+  <script defer src="posters.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body>
@@ -102,7 +103,12 @@
       <li><strong>Import the CSV</strong><p>Select your watchlist CSV or drop it onto this page. If you downloaded a ZIP, unzip it first and choose <b>watchlist.csv</b>.</p></li>
       <li><strong>Let the reel spin</strong><p>Each film gets an equal chance. Spin again to pick another without repeats until you’ve seen them all.</p></li>
     </ol>
-    <p>Reelspin creates title cards from the CSV. The artwork is illustrative. Your list stays in this tab and clears when you reload or close it.</p>
+    <p>Your CSV stays in this tab and clears on reload. Reelspin matches titles and years locally, then loads poster images from TMDB. <span id="remote-notice" hidden>For missing posters, the lookup service receives the individual title and year.</span> If a match is uncertain or unavailable, you’ll see an illustrated card.</p>
+    <div class="credits">
+      <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer"><img src="assets/tmdb.svg" alt="TMDB" width="90" height="12"></a>
+      <p>This website uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</p>
+      <p>Poster index adapted from <a href="https://www.kaggle.com/datasets/alanvourch/tmdb-movies-daily-updates" target="_blank" rel="noopener noreferrer">Alan Vourch</a> and <a href="https://www.kaggle.com/datasets/asaniczka/full-tmdb-tv-shows-dataset-2023-150k-shows" target="_blank" rel="noopener noreferrer">asaniczka</a> (<a href="https://opendatacommons.org/licenses/by/1-0/" target="_blank" rel="noopener noreferrer">ODC-By</a>).</p>
+    </div>
     <button class="primary" data-import><svg class="icon"><use href="#upload"/></svg>Import watchlist</button>
   </dialog>
   <dialog id="library" aria-labelledby="library-heading">

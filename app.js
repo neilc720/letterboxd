@@ -1,6 +1,7 @@
 "use strict";
 
 const $ = selector => document.querySelector(selector);
+if ($("#remote-notice")) $("#remote-notice").hidden = typeof posterEndpoint === "undefined" || !posterEndpoint;
 const demoFilms = [
   ["Vertigo", "1958", "vertigo"],
   ["Life of Pi", "2012", "life-of-pi"],
@@ -28,6 +29,38 @@ const cards = Array.from({ length: radius * 2 + 1 }, () => {
 const opening = [...demoFilms.slice(-2), ...demoFilms.slice(0, 3), null, ...demoFilms.slice(3), ...demoFilms.slice(0, 2)];
 let frame = opening;
 
+function showPoster(card, film) {
+  if (card.film !== film || !film.poster || card.querySelector("img")) return;
+  const image = new Image();
+  image.alt = "";
+  image.referrerPolicy = "no-referrer";
+  image.onload = () => image.classList.add("ready");
+  image.onerror = () => image.remove();
+  image.src = film.poster;
+  card.append(image);
+}
+
+function preparePosters(finalFrame) {
+  if (typeof PosterCatalog === "undefined") return;
+  // Fetch only the landing cards, closest to the winner first. The 18 passing
+  // frames and the rest of the CSV never trigger lookups.
+  const limit = Math.min(radius, Math.ceil(innerWidth / (2 * cards[0].offsetWidth)));
+  const targets = new Set();
+  for (let i = 0; i <= limit; i++) {
+    targets.add(finalFrame[radius - i]);
+    targets.add(finalFrame[radius + i]);
+  }
+  for (const film of targets) {
+    if (!film || film.spacer || film.poster) continue;
+    PosterCatalog.posterFor(film).then(url => {
+      if (!url) return;
+      film.poster = url;
+      // A slow response may arrive after a re-spin or a different CSV import.
+      for (const card of cards) showPoster(card, film);
+    });
+  }
+}
+
 function paint(card, film) {
   if (card.film === film) return;
   card.film = film;
@@ -53,6 +86,7 @@ function paint(card, film) {
     name.style.fontSize = Math.max(7.5, size) + "cqw";
   }
   card.append(name);
+  showPoster(card, film);
 }
 
 function render(sequence, position = 0) {
@@ -95,6 +129,8 @@ function spin() {
       sequence.push(films[at]);
     }
   }
+  const landing = sequence.slice(steps);
+  preparePosters(landing);
   const duration = matchMedia("(prefers-reduced-motion: reduce)").matches || films.length === 1 ? 0 : 2450;
   const start = performance.now();
   function tick(now) {
@@ -103,7 +139,7 @@ function spin() {
       render(sequence, steps * (1 - (1 - t) ** 3));
       requestAnimationFrame(tick);
     } else {
-      frame = sequence.slice(steps);
+      frame = landing;
       render(frame);
       showResult(winner);
     }
@@ -149,6 +185,7 @@ function useList(list) {
   if (empty) {
     frame = opening;
     render(frame);
+    preparePosters(frame);
     $("#result").textContent = "";
     $("#movie-link").removeAttribute("href");
   } else spin();
@@ -243,3 +280,8 @@ document.querySelectorAll("dialog").forEach(dialog => {
   });
 });
 render(opening);
+preparePosters(opening);
+window.addEventListener("resize", () => {
+  if (!busy) preparePosters(frame);
+});
+window.addEventListener("online", () => preparePosters(frame));

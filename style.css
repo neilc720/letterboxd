@@ -186,6 +186,16 @@ h1 svg:last-child { transform: scaleX(-1) }
   background-origin: border-box;
 }
 .spinning .card { will-change: transform }
+.card > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+.card > img.ready { opacity: 1 }
 .art-0 { background-position: 0 0 }
 .art-1 { background-position: 50% 0 }
 .art-2 { background-position: 100% 0 }
@@ -389,6 +399,8 @@ dialog ol li::before {
 }
 #help > p { padding-top: 17px; border-top: 1px solid #ffffff17; font-size: 13px }
 #help .primary { margin-top: 20px; width: 100% }
+.credits { margin-top: 13px }
+.credits p { font-size: 12px; margin: 2px 0 }
 #search {
   width: 100%;
   background: #0003;
