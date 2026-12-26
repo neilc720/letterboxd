@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101011">
+  <meta name="referrer" content="no-referrer">
+  <title>Reelspin — Watchlist Roulette</title>
+  <meta name="description" content="Pick a random movie from your Letterboxd watchlist. Import watchlist.csv and spin the reel privately in your browser.">
+  <link rel="icon" href="assets/reel.svg">
+  <link rel="preload" href="assets/demo.jpg" as="image">
+  <link rel="preload" href="assets/cinema.jpg" as="image" fetchpriority="low">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="watchlist.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+    <symbol id="upload" viewBox="0 0 24 24">
+      <path d="M12 15V3m-5 5 5-5 5 5M4 14v4a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 18v-4"/>
+    </symbol>
+    <symbol id="dice" viewBox="0 0 24 24">
+      <g transform="rotate(-14 12 12)"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/>
+      <path stroke-width="3" d="M8 8h.01M12 12h.01M16 16h.01M8 16h.01M16 8h.01"/></g>
+    </symbol>
+    <symbol id="question" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9.3"/><path d="M9.4 9.25a2.7 2.7 0 1 1 4.17 2.26c-1.1.7-1.57 1.06-1.57 2.02M12 16.9v.06"/>
+    </symbol>
+    <symbol id="lock" viewBox="0 0 24 24">
+      <rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4.5v2"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M6 18 18 6M7 6h11v11"/>
+    </symbol>
+    <symbol id="list" viewBox="0 0 24 24">
+      <path d="M9 6h12M9 12h12M9 18h12M3 6h.5M3 12h.5M3 18h.5"/>
+    </symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="rays" viewBox="0 0 62 76" fill="currentColor">
+      <path d="M4 7 8 1 53 28 51 32ZM0 43 0 35 48 38 48 41ZM9 69 54 47 55 50 13 75Z"/>
+    </symbol>
+  </svg>
+
+  <header class="topbar">
+    <div class="brand"><img src="assets/reel.svg" width="35" height="35" alt="">Reelspin</div>
+    <button class="help" id="help-open" aria-haspopup="dialog">
+      <svg class="icon"><use href="#question"/></svg>How it works
+    </button>
+  </header>
+
+  <main>
+    <div class="intro">
+      <h1><svg aria-hidden="true"><use href="#rays"/></svg>
+        <span>Watchlist <em>Roulette</em></span>
+        <svg aria-hidden="true"><use href="#rays"/></svg>
+      </h1>
+      <p id="tagline">Pick a random movie from your <span class="service"><i class="dots" aria-hidden="true"></i> Letterboxd</span> watchlist.</p>
+      <button id="manage" aria-haspopup="dialog" hidden>
+        <svg class="icon"><use href="#list"/></svg><span id="list-label"></span>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+      </button>
+    </div>
+
+    <div class="stage" aria-hidden="true">
+      <div id="reel"></div>
+      <div class="pointer"></div>
+    </div>
+
+    <section id="actions" aria-label="Movie picker">
+      <div id="start">
+        <div class="buttons">
+          <button class="primary" data-import><svg class="icon"><use href="#upload"/></svg>Import watchlist</button>
+          <button class="secondary" id="demo"><svg class="icon"><use href="#dice"/></svg>Try demo</button>
+        </div>
+        <p class="hint">or drop your <strong>watchlist.csv</strong> file anywhere</p>
+      </div>
+      <div id="loaded" hidden>
+        <h2 id="result" aria-live="polite" aria-atomic="true"></h2>
+        <div class="buttons">
+          <button class="primary" id="spin"><svg class="icon"><use href="#dice"/></svg><span>Spin again</span></button>
+          <a class="secondary" id="movie-link" target="_blank" rel="noopener noreferrer">View on Letterboxd<svg class="icon"><use href="#arrow"/></svg></a>
+        </div>
+        <p class="hint"><span id="status"></span> <button id="leave"></button></p>
+      </div>
+      <p role="alert" id="error" hidden></p>
+      <noscript><p>Please enable JavaScript to read the CSV and pick a movie.</p></noscript>
+    </section>
+  </main>
+
+  <footer>
+    <span><svg class="icon"><use href="#lock"/></svg>Your file stays in your browser</span>
+    <a href="https://letterboxd.com/user/exportdata/" target="_blank" rel="noopener noreferrer">Export from Letterboxd<svg class="icon"><use href="#arrow"/></svg></a>
+  </footer>
+  <input id="file" type="file" hidden accept=".csv,text/csv">
+  <div class="drop" hidden><svg class="icon"><use href="#upload"/></svg>Drop watchlist.csv here</div>
+
+  <dialog id="help" aria-labelledby="help-heading">
+    <button class="dismiss" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button>
+    <h2 id="help-heading">How it works</h2>
+    <ol>
+      <li><strong>Get your watchlist</strong><p>Use your Letterboxd watchlist export or <a href="https://letterboxd.com/user/exportdata/" target="_blank" rel="noopener noreferrer">download your account data <svg class="icon"><use href="#arrow"/></svg></a>.</p></li>
+      <li><strong>Import the CSV</strong><p>Select your watchlist CSV or drop it onto this page. If you downloaded a ZIP, unzip it first and choose <b>watchlist.csv</b>.</p></li>
+      <li><strong>Let the reel spin</strong><p>Each film gets an equal chance. Spin again to pick another without repeats until you’ve seen them all.</p></li>
+    </ol>
+    <p>Reelspin creates title cards from the CSV. The artwork is illustrative. Your list stays in this tab and clears when you reload or close it.</p>
+    <button class="primary" data-import><svg class="icon"><use href="#upload"/></svg>Import watchlist</button>
+  </dialog>
+  <dialog id="library" aria-labelledby="library-heading">
+    <button class="dismiss" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button>
+    <h2 id="library-heading">Your watchlist</h2>
+    <input type="search" id="search" placeholder="Search by title or year" aria-label="Search by title or year">
+    <p id="summary"></p>
+    <ul id="films"></ul>
+    <div class="buttons">
+      <button class="primary" data-import><svg class="icon"><use href="#upload"/></svg>Import CSV</button>
+      <button class="secondary" id="reset">Reset picks</button>
+    </div>
+  </dialog>
+</body>
+</html>

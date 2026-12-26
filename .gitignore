@@ -1,0 +1,4 @@
+# Personal Letterboxd exports should stay off the published site.
+*.csv
+*.zip
+letterboxd-*/
