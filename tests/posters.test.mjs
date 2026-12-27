@@ -22,7 +22,10 @@ test("the IMDb Top 100 and every Top 50 draw without repeats and resolve posters
   );
   assert.equal(chartMovies[imdbTop100[0]][0], "The Shawshank Redemption");
   assert.equal(chartMovies[imdbTop100[99]][0], "The Apartment");
-  assert.equal(Object.keys(genreLists).length, 20);
+  assert.equal(Object.keys(genreLists).length, 21);
+  const indian = new Set(genreLists["Indian Movies"]);
+  assert.ok(indian.has(20453)); // 3 Idiots
+  assert.ok(genreLists["Asian Movies"].every(id => !indian.has(id)));
   assert.ok(genreLists["Asian Movies"].includes(496243)); // Parasite
   assert.ok(!genreLists["Asian Movies"].includes(1422)); // The Departed
   for (const [list, ids] of Object.entries({ "IMDb Top 100": imdbTop100, ...genreLists })) {

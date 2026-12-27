@@ -34,7 +34,7 @@ CHART_YEARS = {289: "1942", 414419: "2004"}
 
 GENRES = (
     "Action", "Adventure", "Animation", "Asian Movies", "Comedy", "Crime",
-    "Documentary", "Drama", "Family", "Fantasy", "History", "Horror", "Music",
+    "Documentary", "Drama", "Family", "Fantasy", "History", "Horror", "Indian Movies", "Music",
     "Mystery", "Romance", "Science Fiction", "Thriller", "TV Movie", "War", "Western",
 )
 
@@ -72,9 +72,10 @@ def collect_movie(row, movies, rankings):
     movies[ident] = row["title"], year, row["poster_path"][1:-4]
     if eligible:
         genres = set(row["genres"].split(", "))
-        if (row["original_language"] in ASIAN_LANGUAGES and
-                ASIAN_COUNTRIES.intersection(row["production_countries"].split(", "))):
-            genres.add("Asian Movies")
+        countries = set(row["production_countries"].split(", "))
+        if row["original_language"] in ASIAN_LANGUAGES and countries & ASIAN_COUNTRIES:
+            # Keep regional lists disjoint, including for co-productions.
+            genres.add("Indian Movies" if "India" in countries else "Asian Movies")
         for genre in genres.intersection(rankings):
             # Highest rating first, then the most votes and finally a stable ID.
             rankings[genre].append((-rating, -votes, ident))

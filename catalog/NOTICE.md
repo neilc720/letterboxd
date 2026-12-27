@@ -6,7 +6,9 @@ The IMDb Top 100 selection and order in `charts.js` and `tools/build_catalog.py`
 
 ## Top 50 lists
 
-Reelspin computes these rankings from Alan Vourch’s [TMDB and IMDb movie dataset](https://www.kaggle.com/datasets/alanvourch/tmdb-movies-daily-updates) when the catalog is built. The 19 genre lists follow TMDB genre tags. **Asian Movies** is a regional collection that requires both an Asian production country and an Asian original language. The country and language filters are in [the builder](../tools/build_catalog.py). This includes some international co-productions and excludes English-language films from the region.
+Reelspin computes these rankings from Alan Vourch’s [TMDB and IMDb movie dataset](https://www.kaggle.com/datasets/alanvourch/tmdb-movies-daily-updates) when the catalog is built. The 19 genre lists follow TMDB genre tags.
+
+The two regional lists require both an Asian production country and an Asian original language. **Indian Movies** includes eligible films that list India as a production country, including co-productions. **Asian Movies** covers the remaining eligible films. The [country and language filters](../tools/build_catalog.py) apply only to these two lists.
 
 Eligible entries in the movie poster catalog must be released, run at least 60 minutes and have at least 10,000 IMDb votes and 250 TMDB votes. Each list takes the 50 highest IMDb ratings, breaking ties by higher IMDb vote count and then lower TMDB ID. A film may appear once per qualifying list. The date beside a genre is the catalog build date.
 
