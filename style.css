@@ -96,7 +96,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   font-size: 14px;
   font-weight: 600;
 }
-.help:hover, .secondary:hover { background-color: #313131; border-color: #ffffff5c }
+.help:hover, .secondary:hover, .genre-control:focus-within { background-color: #313131; border-color: #ffffff5c }
 main {
   display: flex;
   flex-direction: column;
@@ -141,7 +141,7 @@ h1 svg:last-child { transform: scaleX(-1) }
   vertical-align: -.035em;
 }
 #manage { font-weight: 600; font-size: 16px; padding: 2px 8px }
-#manage:hover, #leave:hover, footer a:hover { color: var(--gold) }
+#manage:hover, #leave:hover, #demo:hover, footer a:hover { color: var(--gold) }
 
 /* The poster in the center occupies the fixed guide. Only the reel moves. */
 .stage {
@@ -311,6 +311,38 @@ h1 svg:last-child { transform: scaleX(-1) }
 }
 .hint { color: var(--muted); font-size: 14px; margin-top: 16px }
 .hint strong { font-weight: 600; color: #dad8d1 }
+#chart-picker { display: flex; align-self: stretch }
+#top100 {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+  padding-inline: clamp(18px, 1.75vw, 30px);
+  flex: 1;
+}
+#top100 .icon { color: var(--gold); stroke-width: 1.1 }
+.genre-control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-width: clamp(48px, 3.7vw, 60px);
+  padding: 0;
+  border-left: 0;
+  border-radius: 0 12px 12px 0;
+}
+.genre-control .icon { stroke-width: 2.3 }
+.genre-control select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font: 500 16px "DM Sans", Arial, sans-serif;
+}
+.genre-control:focus-within { outline: 3px solid var(--gold); outline-offset: 2px }
+#start .hint span { margin: 0 .48em }
+#demo { color: #dedcd7; font-weight: 650; gap: .35em; vertical-align: bottom }
+#demo .icon { width: 1.1em; height: 1.1em }
 #error { color: #ffab90; max-width: 500px; margin: 14px auto 0 }
 footer {
   min-height: clamp(62px, 8.5svh, 90px);
@@ -377,6 +409,7 @@ body:has(dialog[open]) { overflow: hidden }
 }
 .dismiss:hover { background: #ffffff18 }
 dialog h2 { font-size: 26px; font-weight: 800; letter-spacing: -.04em; margin-bottom: 20px }
+#library-heading { padding-right: 32px }
 dialog p { color: #bcbab7; font-size: 14px; margin: 4px 0 0 }
 dialog a { color: var(--gold); gap: 1px }
 dialog a:hover { text-decoration: underline }
@@ -397,10 +430,11 @@ dialog ol li::before {
   color: var(--gold);
   background: #ffcc4314;
 }
-#help > p { padding-top: 17px; border-top: 1px solid #ffffff17; font-size: 13px }
+#help > ol + p { padding-top: 17px; border-top: 1px solid #ffffff17; font-size: 13px }
 #help .primary { margin-top: 20px; width: 100% }
 .credits { margin-top: 13px }
 .credits p { font-size: 12px; margin: 2px 0 }
+.credits > p:nth-child(-n+2) { margin-bottom: 12px }
 #search {
   width: 100%;
   background: #0003;
@@ -429,6 +463,11 @@ dialog ol li::before {
   .stage { margin: 32px 0 }
   #reel { mask-image: linear-gradient(90deg, #0004, #000 30% 70%, #0004) }
   footer { font-size: 13px }
+}
+@media (max-width: 640px) {
+  #start .buttons { flex-direction: column; align-items: stretch; max-width: 350px; margin: auto }
+  #top100 { padding-inline: 8px }
+  #chart-picker .genre-control { border-radius: 0 10px 10px 0; padding: 0 }
 }
 @media (max-width: 600px) {
   :root { --edge: 18px; --width: clamp(138px, min(42vw, 23svh), 205px) }
@@ -463,6 +502,9 @@ dialog ol li::before {
 @media (max-width: 380px) {
   .primary, .secondary, dialog .primary, dialog .secondary { padding: 0 10px; font-size: 13px }
   #movie-link .icon { display: none }
+}
+@media (max-width: 350px) {
+  #start .hint { font-size: 12px }
 }
 @media (max-height: 735px) {
   :root { --width: clamp(130px, 21svh, 152px) }

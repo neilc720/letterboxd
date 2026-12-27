@@ -9,6 +9,47 @@ const read = name => readFileSync(new URL("../" + name, import.meta.url), "utf8"
 const origin = "https://neilc720.github.io";
 const stem = "aValidExampleImagePath00001";
 
+test("the IMDb Top 100 and every Top 50 draw without repeats and resolve posters by ID", async () => {
+  const context = vm.createContext({
+    Date: { now: () => Date.parse("2026-12-27"), parse: Date.parse },
+    Image: class { decode() { return Promise.resolve(); } },
+  });
+  vm.runInContext(read("watchlist.js"), context);
+  vm.runInContext(read("posters.js"), context);
+  vm.runInContext(read("catalog/charts.js"), context);
+  const { imdbTop100, genreLists, chartMovies, drawFilm, PosterCatalog } = vm.runInContext(
+    "({ imdbTop100, genreLists, chartMovies, drawFilm, PosterCatalog })", context,
+  );
+  assert.equal(chartMovies[imdbTop100[0]][0], "The Shawshank Redemption");
+  assert.equal(chartMovies[imdbTop100[99]][0], "The Apartment");
+  assert.equal(Object.keys(genreLists).length, 20);
+  assert.ok(genreLists["Asian Movies"].includes(496243)); // Parasite
+  assert.ok(!genreLists["Asian Movies"].includes(1422)); // The Departed
+  for (const [list, ids] of Object.entries({ "IMDb Top 100": imdbTop100, ...genreLists })) {
+    const expected = list === "IMDb Top 100" ? 100 : 50;
+    assert.equal(ids.length, expected, list);
+    assert.equal(new Set(ids).size, expected, list);
+    const films = ids.map(tmdbId => {
+      const [name, year] = chartMovies[tmdbId];
+      return { name, year, tmdbId };
+    });
+    const picked = new Set();
+    const urls = new Set();
+    for (let i = 0; i < films.length; i++) {
+      const film = drawFilm(films, picked);
+      assert.equal(picked.size, i + 1);
+      assert.ok(film.name);
+      assert.match(film.year, /^\d{4}$/);
+      const url = await PosterCatalog.posterFor(film);
+      assert.match(url, /^https:\/\/image\.tmdb\.org\/t\/p\/w342\/[a-zA-Z0-9]+\.jpg$/);
+      urls.add(url);
+    }
+    assert.equal(urls.size, expected, list);
+    drawFilm(films, picked);
+    assert.equal(picked.size, 1);
+  }
+});
+
 test("the real catalog resolves remakes separately and fetches each bucket once", async () => {
   const scripts = [];
   const context = vm.createContext({

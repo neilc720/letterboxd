@@ -1,8 +1,14 @@
 # Reelspin
 
-Pick a random film from a Letterboxd watchlist in your browser. Open `index.html` directly or serve the site with any static web host. There is no build step.
+Pick a random film from the IMDb Top 100, a genre’s Top 50 or a Letterboxd watchlist in your browser. Open `index.html` directly or serve the site with any static web host. There is no build step.
 
 ## Pick a film
+
+Select **Spin IMDb Top 100** to pick a film immediately without a CSV. Use the arrow on the right of the button to choose a genre or **Asian Movies**, then spin from its Top 50. Open the list above the reel to browse the rankings, search or reset your picks. **Change list** returns to the start screen with your last selection.
+
+The IMDb Top 100 uses a [July 22, 2026 chart snapshot](catalog/NOTICE.md#imdb-top-100). Reelspin builds the [20 Top 50 lists](catalog/NOTICE.md#top-50-lists) from film ratings and genre data. Each list gives all its films an equal chance, regardless of rank.
+
+To spin your own watchlist, follow these steps.
 
 1. Export your watchlist on Letterboxd. If you use the [account data export](https://letterboxd.com/user/exportdata/), unzip it and find `watchlist.csv` in the main folder.
 2. Select **Import watchlist** or drop the CSV onto the page. Dated filenames also work. Reelspin picks the first movie immediately.
@@ -20,7 +26,9 @@ The same title and year can describe more than one film. Ambiguous and missing e
 
 ### Refresh the catalog
 
-Run `python tools/refresh_catalog.py` with Python 3.10 or newer. This fetches two public Kaggle datasets into a temporary folder, rebuilds the 128 catalog files and discards the raw downloads. Allow roughly 1 GB of temporary space. No personal export is used. Commit the refreshed catalog to update the site.
+Run `python tools/refresh_catalog.py` with Python 3.10 or newer. This fetches two public Kaggle datasets into a temporary folder, rebuilds the 128 poster files and `catalog/charts.js`, then discards the raw downloads. Allow roughly 1 GB of temporary space. No personal export is used. Commit the refreshed catalog to update the site.
+
+The refresh recomputes the Top 50 lists and updates poster references and film metadata. The IMDb Top 100 order stays fixed. To change it, update the ranked TMDB IDs in `TOP_100` in `tools/build_catalog.py`, the snapshot dates and source credits, then rebuild.
 
 The bundled snapshot was generated on December 26, 2026 from the movie dataset version 1102 and TV dataset version 22. Refresh before June 9, 2027. The browser ignores snapshots at 165 days. For a rebuild from files already downloaded, run `python tools/build_catalog.py PATH_TO_MOVIES PATH_TO_SHOWS` with the original CSVs or ZIP archives.
 

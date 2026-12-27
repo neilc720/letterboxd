@@ -1,4 +1,16 @@
-# Poster index credits
+# Poster index and chart credits
+
+## IMDb Top 100
+
+The IMDb Top 100 selection and order in `charts.js` and `tools/build_catalog.py` are adapted from the first 100 entries in the July 22, 2026 chart in [IMDb Top 250 Movies](https://de.wikipedia.org/w/index.php?title=IMDb_Top_250_Movies&oldid=273064319) by German Wikipedia contributors. The adapted selection and ranking are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Reelspin matched the entries to TMDB movie IDs, English titles and poster paths using Alan Vourch’s dataset below. Release years follow the chart, including the earlier premieres of *Casablanca* and *Kill Bill: The Whole Bloody Affair*.
+
+## Top 50 lists
+
+Reelspin computes these rankings from Alan Vourch’s [TMDB and IMDb movie dataset](https://www.kaggle.com/datasets/alanvourch/tmdb-movies-daily-updates) when the catalog is built. The 19 genre lists follow TMDB genre tags. **Asian Movies** is a regional collection that requires both an Asian production country and an Asian original language. The country and language filters are in [the builder](../tools/build_catalog.py). This includes some international co-productions and excludes English-language films from the region.
+
+Eligible entries in the movie poster catalog must be released, run at least 60 minutes and have at least 10,000 IMDb votes and 250 TMDB votes. Each list takes the 50 highest IMDb ratings, breaking ties by higher IMDb vote count and then lower TMDB ID. A film may appear once per qualifying list. The date beside a genre is the catalog build date.
+
+## Poster data
 
 Reelspin adapted two public datasets into a split lookup table of normalized titles, release years and TMDB poster path stems. It omits ambiguous matches, most other fields, and entries with very few votes. It includes English and original titles where available.
 

@@ -75,7 +75,7 @@ const PosterCatalog = (() => {
   }
 
   async function resolve(film, key) {
-    const stem = await lookup(key);
+    const stem = loaded.get("charts")?.[film.tmdbId] || await lookup(key);
     if (stem) {
       try { return await loadImage(stem); }
       catch (err) {

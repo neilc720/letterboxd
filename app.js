@@ -16,7 +16,6 @@ const picked = new Set();
 let films = [];
 let busy = false;
 let reading = false;
-const isDemo = () => films === demoFilms;
 const count = n => n.toLocaleString() + (n === 1 ? " film" : " films");
 
 // Reuse a fixed number of DOM nodes, even with thousands of films in the file.
@@ -165,13 +164,13 @@ function showResult(film) {
   link.hidden = false;
   link.href = film.link || "https://letterboxd.com/search/films/" + encodeURIComponent(film.name) + "/";
   link.firstChild.textContent = film.link ? "View on Letterboxd" : "Search Letterboxd";
-  $("#status").textContent = remaining ? count(remaining) + " left" :
+  const progress = remaining ? count(remaining) + " left" :
     (films.length === 1 ? "Only film on this list" : "All films picked");
+  $("#status").textContent = film.rank ? "Rank #" + film.rank + " · " + progress : progress;
   $("#leave").hidden = false;
-  $("#leave").textContent = isDemo() ? "Exit demo" : "Clear watchlist";
 }
 
-function useList(list) {
+function useList(list, { title = "Your watchlist", detail = count(list.length), leave = "Clear watchlist" } = {}) {
   films = list;
   picked.clear();
   $("#error").hidden = true;
@@ -179,7 +178,9 @@ function useList(list) {
   $("#tagline").hidden = $("#start").hidden = !empty;
   $("#loaded").hidden = $("#manage").hidden = empty;
   document.body.classList.toggle("playing", !empty);
-  $("#list-label").textContent = (isDemo() ? "Demo watchlist" : "Your watchlist") + " · " + count(list.length);
+  $("#library-heading").textContent = title;
+  $("#list-label").textContent = title + " · " + detail;
+  $("#leave").textContent = leave;
   $("#films").replaceChildren();
   $("#search").value = "";
   if (empty) {
@@ -237,7 +238,31 @@ window.addEventListener("drop", event => {
   overlay.hidden = true;
   if (!$("dialog[open]")) readFile(event.dataTransfer.files[0]);
 });
-$("#demo").onclick = () => useList(demoFilms);
+$("#demo").onclick = () => useList(demoFilms, { title: "Demo watchlist", leave: "Exit demo" });
+
+if (typeof genreLists !== "undefined") {
+  const genre = $("#genre");
+  const chartTitle = () => genre.value ? "Top 50 · " + genre.value : "IMDb Top 100";
+  const updated = new Date(genreDate).toLocaleDateString("en-US", {
+    month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+  });
+  for (const name of Object.keys(genreLists)) {
+    $("#genre optgroup").append(new Option(name, name));
+  }
+  genre.onchange = () => { $("#top100 span").textContent = "Spin " + chartTitle(); };
+  $("#top100").onclick = () => {
+    const ids = genre.value ? genreLists[genre.value] : imdbTop100;
+    const list = ids.map((tmdbId, i) => {
+      const [name, year] = chartMovies[tmdbId];
+      return { name, year, tmdbId, rank: i + 1, art: i % demoFilms.length,
+        link: "https://letterboxd.com/tmdb/" + tmdbId };
+    });
+    useList(list, {
+      title: chartTitle(), detail: genre.value ? updated : "Jul 22, 2026", leave: "Change list",
+    });
+  };
+  $("#chart-picker").hidden = false;
+}
 $("#spin").onclick = spin;
 $("#leave").onclick = () => useList([]);
 
@@ -248,7 +273,7 @@ function displayList() {
   const rows = document.createDocumentFragment();
   for (const film of matches) {
     const row = document.createElement("li");
-    row.textContent = film.name;
+    row.textContent = film.rank ? film.rank + ". " + film.name : film.name;
     const detail = document.createElement("span");
     detail.textContent = (picked.has(film) ? "✓  " : "") + film.year;
     row.append(detail);
@@ -258,7 +283,6 @@ function displayList() {
   $("#films").scrollTop = 0;
 }
 $("#manage").onclick = () => {
-  $("#library-heading").textContent = isDemo() ? "Demo watchlist" : "Your watchlist";
   $("#search").value = "";
   displayList();
   $("#library").showModal();
