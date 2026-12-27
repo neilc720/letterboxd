@@ -8,6 +8,8 @@ Select **Spin IMDb Top 100** to pick a film immediately without a CSV. Use the a
 
 The IMDb Top 100 uses a [July 22, 2026 chart snapshot](catalog/NOTICE.md#imdb-top-100). Reelspin builds the [21 Top 50 lists](catalog/NOTICE.md#top-50-lists) from film ratings and genre data. Each list gives all its films an equal chance, regardless of rank.
 
+Choosing a Top 50 previews posters from that list before you spin. Animated films appear only in **Animation** among the Top 50 lists. **Asian Movies** excludes films produced or co-produced in India. The IMDb Top 100 and imported watchlists keep their original selections.
+
 To spin your own watchlist, follow these steps.
 
 1. Export your watchlist on Letterboxd. If you use the [account data export](https://letterboxd.com/user/exportdata/), unzip it and find `watchlist.csv` in the main folder.
@@ -26,7 +28,7 @@ The same title and year can describe more than one film. Ambiguous and missing e
 
 ### Refresh the catalog
 
-Run `python tools/refresh_catalog.py` with Python 3.10 or newer. This fetches two public Kaggle datasets into a temporary folder, rebuilds the 128 poster files and `catalog/charts.js`, then discards the raw downloads. Allow roughly 1 GB of temporary space. No personal export is used. Commit the refreshed catalog to update the site.
+Run `python tools/refresh_catalog.py` with Python 3.10 or newer. This fetches two public Kaggle datasets into a temporary folder, rebuilds the 128 poster files and `catalog/charts.js`, then discards the raw downloads. Allow roughly 1 GB of temporary space. No personal export is used. Commit the refreshed catalog and `index.html` together. The builder updates the chart URL in the HTML whenever the lists change so browsers fetch the new version.
 
 The refresh recomputes the Top 50 lists and updates poster references and film metadata. The IMDb Top 100 order stays fixed. To change it, update the ranked TMDB IDs in `TOP_100` in `tools/build_catalog.py`, the snapshot dates and source credits, then rebuild.
 

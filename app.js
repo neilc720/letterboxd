@@ -25,7 +25,8 @@ const cards = Array.from({ length: radius * 2 + 1 }, () => {
   $("#reel").append(node);
   return node;
 });
-const opening = [...demoFilms.slice(-2), ...demoFilms.slice(0, 3), null, ...demoFilms.slice(3), ...demoFilms.slice(0, 2)];
+const demoOpening = [...demoFilms.slice(-2), ...demoFilms.slice(0, 3), null, ...demoFilms.slice(3), ...demoFilms.slice(0, 2)];
+let opening = demoOpening;
 let frame = opening;
 
 function showPoster(card, film) {
@@ -99,6 +100,12 @@ function render(sequence, position = 0) {
     card.style.setProperty("--d", d);
     card.style.setProperty("--focus", Math.max(0, 1 - d));
   }
+}
+
+function showOpening() {
+  frame = opening;
+  render(frame);
+  preparePosters(frame);
 }
 
 function spin() {
@@ -184,9 +191,7 @@ function useList(list, { title = "Your watchlist", detail = count(list.length), 
   $("#films").replaceChildren();
   $("#search").value = "";
   if (empty) {
-    frame = opening;
-    render(frame);
-    preparePosters(frame);
+    showOpening();
     $("#result").textContent = "";
     $("#movie-link").removeAttribute("href");
   } else spin();
@@ -249,20 +254,32 @@ if (typeof genreLists !== "undefined") {
   for (const name of Object.keys(genreLists)) {
     $("#genre optgroup").append(new Option(name, name));
   }
-  genre.onchange = () => { $("#top100 span").textContent = "Spin " + chartTitle(); };
-  $("#top100").onclick = () => {
+  let selectedGenre, chart;
+  function selectChart() {
+    if (selectedGenre === genre.value) return;
+    selectedGenre = genre.value;
     const ids = genre.value ? genreLists[genre.value] : imdbTop100;
-    const list = ids.map((tmdbId, i) => {
+    chart = ids.map((tmdbId, i) => {
       const [name, year] = chartMovies[tmdbId];
       return { name, year, tmdbId, rank: i + 1, art: i % demoFilms.length,
         link: "https://letterboxd.com/tmdb/" + tmdbId };
     });
-    useList(list, {
+    $("#top100 span").textContent = "Spin " + chartTitle();
+    // The first spin starts with this frame. Keep its posters in the selected genre.
+    opening = genre.value ? [...chart.slice(-radius), null, ...chart.slice(0, radius)] : demoOpening;
+    showOpening();
+  }
+  genre.onchange = selectChart;
+  selectChart();
+  $("#top100").onclick = () => {
+    // Browsers may restore a select value without firing its change event.
+    selectChart();
+    useList(chart, {
       title: chartTitle(), detail: genre.value ? updated : "Jul 22, 2026", leave: "Change list",
     });
   };
   $("#chart-picker").hidden = false;
-}
+} else showOpening();
 $("#spin").onclick = spin;
 $("#leave").onclick = () => useList([]);
 
@@ -303,8 +320,6 @@ document.querySelectorAll("dialog").forEach(dialog => {
         event.clientY < box.top || event.clientY > box.bottom) dialog.close();
   });
 });
-render(opening);
-preparePosters(opening);
 window.addEventListener("resize", () => {
   if (!busy) preparePosters(frame);
 });

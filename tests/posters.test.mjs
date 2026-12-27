@@ -23,6 +23,11 @@ test("the IMDb Top 100 and every Top 50 draw without repeats and resolve posters
   assert.equal(chartMovies[imdbTop100[0]][0], "The Shawshank Redemption");
   assert.equal(chartMovies[imdbTop100[99]][0], "The Apartment");
   assert.equal(Object.keys(genreLists).length, 21);
+  const animation = new Set(genreLists.Animation);
+  assert.ok(animation.has(129)); // Spirited Away
+  for (const [genre, ids] of Object.entries(genreLists)) {
+    if (genre !== "Animation") assert.ok(ids.every(id => !animation.has(id)), genre);
+  }
   const indian = new Set(genreLists["Indian Movies"]);
   assert.ok(indian.has(20453)); // 3 Idiots
   assert.ok(genreLists["Asian Movies"].every(id => !indian.has(id)));

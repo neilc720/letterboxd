@@ -6,7 +6,7 @@ The IMDb Top 100 selection and order in `charts.js` and `tools/build_catalog.py`
 
 ## Top 50 lists
 
-Reelspin computes these rankings from Alan Vourch’s [TMDB and IMDb movie dataset](https://www.kaggle.com/datasets/alanvourch/tmdb-movies-daily-updates) when the catalog is built. The 19 genre lists follow TMDB genre tags.
+Reelspin computes these rankings from Alan Vourch’s [TMDB and IMDb movie dataset](https://www.kaggle.com/datasets/alanvourch/tmdb-movies-daily-updates) when the catalog is built. The 19 genre lists follow TMDB genre tags. Films tagged **Animation** qualify only for the Animation list, even if they fall outside its top 50. This filter applies to all other Top 50 lists, including the two regional lists.
 
 The two regional lists require both an Asian production country and an Asian original language. **Indian Movies** includes eligible films that list India as a production country, including co-productions. **Asian Movies** covers the remaining eligible films. The [country and language filters](../tools/build_catalog.py) apply only to these two lists.
 

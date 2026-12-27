@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import hashlib
 import io
 import json
 import re
@@ -71,11 +72,17 @@ def collect_movie(row, movies, rankings):
     year = CHART_YEARS.get(ident, row["release_date"][:4])
     movies[ident] = row["title"], year, row["poster_path"][1:-4]
     if eligible:
-        genres = set(row["genres"].split(", "))
-        countries = set(row["production_countries"].split(", "))
-        if row["original_language"] in ASIAN_LANGUAGES and countries & ASIAN_COUNTRIES:
-            # Keep regional lists disjoint, including for co-productions.
-            genres.add("Indian Movies" if "India" in countries else "Asian Movies")
+        genres = {tag.strip() for tag in row["genres"].split(",")}
+        if "Animation" in genres:
+            # Exclude every animated feature from the other Top 50s, even
+            # films ranked below the first 50 in Animation itself.
+            genres = {"Animation"}
+        elif row["original_language"] in ASIAN_LANGUAGES:
+            countries = {country.strip() for country in row["production_countries"].split(",")}
+            if "India" in countries:
+                genres.add("Indian Movies")
+            elif countries & ASIAN_COUNTRIES:
+                genres.add("Asian Movies")
         for genre in genres.intersection(rankings):
             # Highest rating first, then the most votes and finally a stable ID.
             rankings[genre].append((-rating, -votes, ident))
@@ -106,6 +113,15 @@ def write_charts(output, version, movies, rankings):
                 f"const chartMovies = {{\n{lines(names)}\n}};\n"
                 f'PosterCatalog.register("charts", genreDate, {{\n{lines(posters)}\n}});\n')
     (output / "charts.js").write_text(contents, encoding="utf-8", newline="\n")
+    # Give changed lists a fresh URL even while a browser caches charts.js.
+    page = output.parent / "index.html"
+    if page.is_file():
+        version_id = hashlib.sha256(contents.encode("utf-8")).hexdigest()[:12]
+        html = page.read_text(encoding="utf-8")
+        updated = re.sub(r'src="catalog/charts\.js(?:\?v=[^"]*)?"',
+                         f'src="catalog/charts.js?v={version_id}"', html)
+        if html != updated:
+            page.write_text(updated, encoding="utf-8", newline="\n")
 
 
 def normalize(title):
