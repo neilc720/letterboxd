@@ -34,58 +34,72 @@ TOP_100 = (
 CHART_YEARS = {289: "1942", 414419: "2004"}
 
 GENRES = (
-    "Action", "Adventure", "Animation", "Asian Movies", "Comedy", "Crime",
-    "Documentary", "Drama", "Family", "Fantasy", "History", "Horror", "Indian Movies", "Music",
-    "Mystery", "Romance", "Science Fiction", "Thriller", "TV Movie", "War", "Western",
+    "Action", "Adventure", "Animation", "Arab Movies", "Comedy", "Crime",
+    "Documentary", "Drama", "East Asian Movies", "Family", "Fantasy", "History",
+    "Horror", "Indian Movies", "Music", "Mystery", "Romance", "Science Fiction",
+    "Thriller", "TV Movie", "War", "Western",
 )
 
 # Country labels include the spellings in different releases of the dataset.
 # Require a matching original language too, since a co-production credit alone
 # would include English-language films such as The Departed.
-ASIAN_COUNTRIES = {
-    "Afghanistan", "Armenia", "Azerbaijan", "Bahrain", "Bangladesh", "Bhutan",
-    "Brunei", "Cambodia", "China", "Cyprus", "Georgia", "Hong Kong",
-    "Hong Kong SAR China", "India", "Indonesia", "Iran", "Iraq", "Israel",
-    "Japan", "Jordan", "Kazakhstan", "Kuwait", "Kyrgyz Republic", "Kyrgyzstan",
-    "Laos", "Lebanon", "Macao", "Macau SAR China", "Malaysia", "Maldives",
-    "Mongolia", "Myanmar", "Myanmar (Burma)", "Nepal", "North Korea", "Oman",
-    "Pakistan", "Palestine", "Palestinian Territories", "Palestinian Territory",
-    "Philippines", "Qatar", "Saudi Arabia", "Singapore", "South Korea", "Sri Lanka",
-    "Syria", "Syrian Arab Republic", "Taiwan", "Tajikistan", "Thailand", "Timor-Leste",
-    "Turkey", "Türkiye", "Turkmenistan", "United Arab Emirates", "Uzbekistan",
-    "Vietnam", "Yemen",
+EAST_ASIAN_COUNTRIES = {
+    "China", "Hong Kong", "Hong Kong SAR China", "Japan", "Macao", "Macau",
+    "Macao SAR China", "Macau SAR China", "Mongolia", "North Korea", "South Korea", "Taiwan",
 }
+EAST_ASIAN_LANGUAGES = {"bo", "cn", "ja", "ko", "mn", "zh"}
 ASIAN_LANGUAGES = set(
     "ar as az bn bo cn dv dz fa gu he hi hy id ja jv ka kk km kn ko ks ku ky lo "
     "ml mn mr ms my ne or pa ps sa sd si ta te tg th tk tl tr ug ur uz vi zh".split()
 )
+ARAB_COUNTRIES = {
+    "Algeria", "Bahrain", "Comoros", "Djibouti", "Egypt", "Iraq", "Jordan", "Kuwait",
+    "Lebanon", "Libya", "Libyan Arab Jamahiriya", "Mauritania", "Morocco", "Oman",
+    "Palestine", "Palestinian Territories", "Palestinian Territory", "State of Palestine",
+    "Qatar", "Saudi Arabia", "Somalia", "Sudan", "Syria", "Syrian Arab Republic",
+    "Tunisia", "United Arab Emirates", "Yemen",
+}
+
+
+def regional_list(row):
+    language = row["original_language"]
+    countries = {country.strip() for country in row["production_countries"].split(",")}
+    if "India" in countries and language in ASIAN_LANGUAGES:
+        return "Indian Movies"
+    if language == "ar" and countries & ARAB_COUNTRIES:
+        return "Arab Movies"
+    if (language in EAST_ASIAN_LANGUAGES and countries & EAST_ASIAN_COUNTRIES
+            and not countries & {"Turkey", "Türkiye"}):
+        return "East Asian Movies"
+    return None
 
 
 def collect_movie(row, movies, rankings):
     ident = int(row["id"])
     votes = int(float(row["imdb_votes"] or 0))
     rating = float(row["imdb_rating"] or 0)
-    eligible = (row["status"] == "Released" and float(row["runtime"] or 0) >= 60
-                and votes >= 10000 and float(row["vote_count"]) >= 250 and 0 < rating <= 10)
-    if not eligible and ident not in TOP_100:
-        return
-    year = CHART_YEARS.get(ident, row["release_date"][:4])
-    movies[ident] = row["title"], year, row["poster_path"][1:-4]
-    if eligible:
-        genres = {tag.strip() for tag in row["genres"].split(",")}
-        if "Animation" in genres:
-            # Exclude every animated feature from the other Top 50s, even
-            # films ranked below the first 50 in Animation itself.
-            genres = {"Animation"}
-        elif row["original_language"] in ASIAN_LANGUAGES:
-            countries = {country.strip() for country in row["production_countries"].split(",")}
-            if "India" in countries:
-                genres.add("Indian Movies")
-            elif countries & ASIAN_COUNTRIES:
-                genres.add("Asian Movies")
-        for genre in genres.intersection(rankings):
-            # Highest rating first, then the most votes and finally a stable ID.
-            rankings[genre].append((-rating, -votes, ident))
+    tmdb_votes = float(row["vote_count"] or 0)
+    genres = set()
+    if (row["status"] == "Released" and float(row["runtime"] or 0) >= 60
+            and votes >= 3000 and tmdb_votes >= 25 and 0 < rating <= 10):
+        tags = {tag.strip() for tag in row["genres"].split(",")}
+        standard = votes >= 10000 and tmdb_votes >= 250
+        if "Animation" in tags:
+            if standard:
+                genres.add("Animation")
+        else:
+            if standard:
+                genres.update(tags)
+            # Only Arab Movies uses the lower vote minimums.
+            region = regional_list(row)
+            if region and (standard or region == "Arab Movies"):
+                genres.add(region)
+    if genres or ident in TOP_100:
+        year = CHART_YEARS.get(ident, row["release_date"][:4])
+        movies[ident] = row["title"], year, row["poster_path"][1:-4]
+    for genre in genres.intersection(rankings):
+        # Highest rating first, then the most votes and finally a stable ID.
+        rankings[genre].append((-rating, -votes, ident))
 
 
 def write_charts(output, version, movies, rankings):

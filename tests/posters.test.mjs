@@ -22,17 +22,22 @@ test("the IMDb Top 100 and every Top 50 draw without repeats and resolve posters
   );
   assert.equal(chartMovies[imdbTop100[0]][0], "The Shawshank Redemption");
   assert.equal(chartMovies[imdbTop100[99]][0], "The Apartment");
-  assert.equal(Object.keys(genreLists).length, 21);
+  assert.equal(Object.keys(genreLists).length, 22);
   const animation = new Set(genreLists.Animation);
   assert.ok(animation.has(129)); // Spirited Away
   for (const [genre, ids] of Object.entries(genreLists)) {
     if (genre !== "Animation") assert.ok(ids.every(id => !animation.has(id)), genre);
   }
-  const indian = new Set(genreLists["Indian Movies"]);
-  assert.ok(indian.has(20453)); // 3 Idiots
-  assert.ok(genreLists["Asian Movies"].every(id => !indian.has(id)));
-  assert.ok(genreLists["Asian Movies"].includes(496243)); // Parasite
-  assert.ok(!genreLists["Asian Movies"].includes(1422)); // The Departed
+  const regions = ["Arab Movies", "East Asian Movies", "Indian Movies"];
+  assert.equal(new Set(regions.flatMap(name => genreLists[name])).size, 150);
+  assert.ok(genreLists["Arab Movies"].includes(517814)); // Capernaum
+  assert.ok(genreLists["Indian Movies"].includes(20453)); // 3 Idiots
+  const eastAsian = new Set(genreLists["East Asian Movies"]);
+  assert.ok(eastAsian.has(496243)); // Parasite
+  assert.ok(eastAsian.has(158445)); // Miracle in Cell No. 7 (South Korea, 2013)
+  assert.ok(!eastAsian.has(637920)); // Miracle in Cell No. 7 (Turkey, 2019)
+  assert.ok(!eastAsian.has(21334)); // Children of Heaven
+  assert.ok(!eastAsian.has(1422)); // The Departed
   for (const [list, ids] of Object.entries({ "IMDb Top 100": imdbTop100, ...genreLists })) {
     const expected = list === "IMDb Top 100" ? 100 : 50;
     assert.equal(ids.length, expected, list);

@@ -6,11 +6,15 @@ The IMDb Top 100 selection and order in `charts.js` and `tools/build_catalog.py`
 
 ## Top 50 lists
 
-Reelspin computes these rankings from Alan Vourch’s [TMDB and IMDb movie dataset](https://www.kaggle.com/datasets/alanvourch/tmdb-movies-daily-updates) when the catalog is built. The 19 genre lists follow TMDB genre tags. Films tagged **Animation** qualify only for the Animation list, even if they fall outside its top 50. This filter applies to all other Top 50 lists, including the two regional lists.
+Reelspin computes these rankings from Alan Vourch’s [TMDB and IMDb movie dataset](https://www.kaggle.com/datasets/alanvourch/tmdb-movies-daily-updates) when the catalog is built. The 19 genre lists follow TMDB genre tags. Films tagged **Animation** qualify only for the Animation list, even if they fall outside its top 50.
 
-The two regional lists require both an Asian production country and an Asian original language. **Indian Movies** includes eligible films that list India as a production country, including co-productions. **Asian Movies** covers the remaining eligible films. The [country and language filters](../tools/build_catalog.py) apply only to these two lists.
+Each film can enter at most one regional list. The [builder](../tools/build_catalog.py) checks the original language and production countries in the following order.
 
-Eligible entries in the movie poster catalog must be released, run at least 60 minutes and have at least 10,000 IMDb votes and 250 TMDB votes. Each list takes the 50 highest IMDb ratings, breaking ties by higher IMDb vote count and then lower TMDB ID. A film may appear once per qualifying list. The date beside a genre is the catalog build date.
+- **Indian Movies** includes qualifying Asian-language films with an Indian production credit, including co-productions.
+- **Arab Movies** covers Arabic-language films with a production credit from the [Arab region](https://digitallibrary.un.org/record/4058601/files/1413333-EN.pdf#page=9), including North Africa.
+- **East Asian Movies** requires an East Asian original language and a production credit from China, Hong Kong, Japan, Macao, Mongolia, North Korea, South Korea or Taiwan. Films with Turkish production credits are excluded.
+
+Eligible films must be released and run at least 60 minutes. The minimum is 10,000 IMDb votes and 250 TMDB votes for most lists. **Arab Movies** uses 3,000 IMDb votes and 25 TMDB votes to provide enough films for 50 picks. Each list takes the 50 highest IMDb ratings, breaking ties by higher IMDb vote count and then lower TMDB ID. The date beside a genre is the catalog build date.
 
 ## Poster data
 

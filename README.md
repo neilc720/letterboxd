@@ -4,11 +4,11 @@ Pick a random film from the IMDb Top 100, a genre’s Top 50 or a Letterboxd wat
 
 ## Pick a film
 
-Select **Spin IMDb Top 100** to pick a film immediately without a CSV. Use the arrow on the right of the button to choose a genre, **Asian Movies** or **Indian Movies**, then spin from its Top 50. Open the list above the reel to browse the rankings, search or reset your picks. **Change list** returns to the start screen with your last selection.
+Select **Spin IMDb Top 100** to pick a film immediately without a CSV. Use the arrow on the right of the button to choose a genre or regional collection, then spin from its Top 50. Open the list above the reel to browse the rankings, search or reset your picks. **Change list** returns to the start screen with your last selection.
 
-The IMDb Top 100 uses a [July 22, 2026 chart snapshot](catalog/NOTICE.md#imdb-top-100). Reelspin builds the [21 Top 50 lists](catalog/NOTICE.md#top-50-lists) from film ratings and genre data. Each list gives all its films an equal chance, regardless of rank.
+The IMDb Top 100 uses a [July 22, 2026 chart snapshot](catalog/NOTICE.md#imdb-top-100). Reelspin builds the [22 Top 50 lists](catalog/NOTICE.md#top-50-lists) from film ratings and genre data. Each list gives all its films an equal chance, regardless of rank.
 
-Choosing a Top 50 previews posters from that list before you spin. Animated films appear only in **Animation** among the Top 50 lists. **Asian Movies** excludes films produced or co-produced in India. The IMDb Top 100 and imported watchlists keep their original selections.
+Choosing a Top 50 previews posters from that list before you spin. The three regional lists, **Arab Movies**, **East Asian Movies** and **Indian Movies**, have no films in common. Animated films appear only in **Animation** among the Top 50 lists. The IMDb Top 100 and imported watchlists keep their original selections.
 
 To spin your own watchlist, follow these steps.
 
