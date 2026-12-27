@@ -162,8 +162,48 @@ h1 svg:last-child { transform: scaleX(-1) }
 #reel {
   position: absolute;
   inset: -48% 0;
+  pointer-events: none;
   mask-image: linear-gradient(90deg, transparent, #000a 16%, #000 35% 65%, #000a 84%, transparent);
 }
+.stage:has(#browse:not([hidden])) {
+  pointer-events: auto;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+}
+.stage:has(#browse:not([hidden])) .card:not(.spacer) {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.stage:has(#browse:not([hidden])) .card.center { cursor: grab }
+.stage:has(#browse:not([hidden])) .card.center:active { cursor: grabbing }
+.card.slide { transition: transform .24s ease-out, opacity .24s ease-out }
+@media (hover: hover) {
+  .stage:has(#browse:not([hidden])) .card:not(.center, .spacer):hover {
+    filter: brightness(1.16);
+    border-color: var(--gold);
+  }
+}
+#browse button {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  width: clamp(44px, 3.5vw, 56px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #fff8e958;
+  color: var(--cream);
+  background: #111113df;
+  box-shadow: 0 3px 14px #0007;
+}
+#browse .icon { width: 50%; height: 50%; stroke-width: 2.4 }
+#previous { left: clamp(12px, 3vw, 60px) }
+#next { right: clamp(12px, 3vw, 60px) }
+#browse button:hover, #browse button:focus-visible {
+  color: #181306;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+#browse button:active { transform: scale(.94) }
 .card, .pointer {
   position: absolute;
   top: 50%;
@@ -368,8 +408,23 @@ footer a { color: #cac8c3; font-weight: 600; gap: .32em; padding: 10px 0 }
 }
 #result span { font-weight: 500; color: var(--muted); white-space: nowrap }
 #leave { color: #dedcd7; text-decoration: underline; text-underline-offset: 3px }
-#status:not(:empty)::after { content: "·"; margin: 0 .6em }
-#loaded .hint { min-height: 21px }
+#back-to-pick { color: var(--gold); font-weight: 700 }
+#back-to-pick:hover { text-decoration: underline; text-underline-offset: 3px }
+#loaded .hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px .7em;
+  min-height: 21px;
+}
+#loaded .hint button::before {
+  content: "";
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--muted);
+}
 .drop {
   position: fixed;
   inset: 14px;
@@ -444,7 +499,17 @@ dialog ol li::before {
   margin: 0 0 8px;
 }
 #films { height: min(40svh, 370px); overflow-y: auto; list-style: none; padding: 0; margin: 12px 0 24px }
-#films li { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid #ffffff12; padding: 10px 8px 10px 0; overflow-wrap: anywhere }
+#films button {
+  width: 100%;
+  text-align: left;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid #ffffff12;
+  padding: 10px 8px;
+  overflow-wrap: anywhere;
+}
+#films button:hover, #films button[aria-current] { color: var(--gold); background: #ffcc4310 }
+#films button:focus-visible { outline-offset: -3px }
 #films span { color: var(--muted); white-space: nowrap }
 #library .buttons > * { flex: 1 }
 
@@ -502,6 +567,8 @@ dialog ol li::before {
 @media (max-width: 380px) {
   .primary, .secondary, dialog .primary, dialog .secondary { padding: 0 10px; font-size: 13px }
   #movie-link .icon { display: none }
+  #status:has(+ #back-to-pick:not([hidden])) { width: 100% }
+  #loaded .hint #back-to-pick::before { display: none }
 }
 @media (max-width: 350px) {
   #start .hint { font-size: 12px }

@@ -16,6 +16,12 @@ To spin your own watchlist, follow these steps.
 2. Select **Import watchlist** or drop the CSV onto the page. Dated filenames also work. Reelspin picks the first movie immediately.
 3. Select **Spin again** for another movie, or **View on Letterboxd** to open the selected film. Select the watchlist count to search the list or reset your picks.
 
+### Browse after a spin
+
+Use the arrow buttons or the left and right arrow keys, swipe across the reel, or select a neighboring poster. The reel follows list order and wraps at both ends. Open the list above the reel and select a title to jump directly to it. The current film is highlighted and check marks show random picks.
+
+The title and Letterboxd link follow the centered poster. Browsing leaves the random draw history unchanged. **Back to pick** returns to the last random result.
+
 Each distinct film gets an equal chance on the first spin. Later spins pick from the remaining films. Duplicate Letterboxd links count once. For films with no usable link, the picker uses the title and year to identify duplicates and offers a Letterboxd search.
 
 The file stays in the current tab. Reloading or closing the tab clears the list and picks. Import a fresh CSV to include changes from Letterboxd.

@@ -14,6 +14,7 @@ const demoFilms = [
 }));
 const picked = new Set();
 let films = [];
+let lastPick = null;
 let busy = false;
 let reading = false;
 const count = n => n.toLocaleString() + (n === 1 ? " film" : " films");
@@ -33,6 +34,7 @@ function showPoster(card, film) {
   if (card.film !== film || !film.poster || card.querySelector("img")) return;
   const image = new Image();
   image.alt = "";
+  image.draggable = false;
   image.referrerPolicy = "no-referrer";
   image.onload = () => image.classList.add("ready");
   image.onerror = () => image.remove();
@@ -89,13 +91,17 @@ function paint(card, film) {
   showPoster(card, film);
 }
 
-function render(sequence, position = 0) {
+function render(sequence, position = 0, slide = false) {
   const start = Math.round(position);
   for (let k = 0; k < cards.length; k++) {
     const card = cards[(start + k) % cards.length];
     const offset = k + start - radius - position;
     const d = Math.abs(offset);
-    paint(card, sequence[start + k]);
+    const film = sequence[start + k];
+    // Slide existing posters into place. Recycled cards enter at the outer edges.
+    card.classList.toggle("slide", slide && card.film === film);
+    paint(card, film);
+    card.classList.toggle("center", offset === 0);
     card.style.setProperty("--x", offset);
     card.style.setProperty("--d", d);
     card.style.setProperty("--focus", Math.max(0, 1 - d));
@@ -103,14 +109,31 @@ function render(sequence, position = 0) {
 }
 
 function showOpening() {
+  $("#browse").hidden = true;
   frame = opening;
   render(frame);
   preparePosters(frame);
 }
 
+function filmAt(index) {
+  return films[((index % films.length) + films.length) % films.length];
+}
+
+function frameAt(index) {
+  return cards.map((_, slot) => {
+    const distance = slot - radius;
+    // Short lists show each film once, with artwork filling the empty slots.
+    if (distance <= -Math.ceil(films.length / 2) || distance > Math.floor(films.length / 2)) {
+      return { spacer: true, art: (index + distance + 6) % 6 };
+    }
+    return filmAt(index + distance);
+  });
+}
+
 function spin() {
   if (busy || !films.length) return;
   busy = true;
+  $("#browse").hidden = $("#back-to-pick").hidden = true;
   $("#help [data-import]").disabled = true;
   $("#error").hidden = true;
   $("#spin").disabled = $("#manage").disabled = $("#leave").disabled = true;
@@ -120,22 +143,15 @@ function spin() {
   $("#status").textContent = "";
   $("#leave").hidden = true;
   document.body.classList.add("spinning");
-  const winner = drawFilm(films, picked);
+  lastPick = drawFilm(films, picked);
   const steps = 18;
   const sequence = frame.slice();
-  const index = films.indexOf(winner);
-  for (let i = sequence.length; i < steps + cards.length; i++) {
-    const distance = i - steps - radius;
-    // Pad short lists with artwork so a single movie doesn't fill the reel.
-    const outsideList = distance <= -Math.ceil(films.length / 2) || distance > Math.floor(films.length / 2);
-    if (Math.abs(distance) <= radius && outsideList) {
-      sequence.push({ spacer: true, art: (index + distance + 6) % 6 });
-    } else {
-      const at = ((index + distance) % films.length + films.length) % films.length;
-      sequence.push(films[at]);
-    }
+  const index = films.indexOf(lastPick);
+  for (let i = sequence.length; i < steps; i++) {
+    sequence.push(filmAt(index + i - steps - radius));
   }
-  const landing = sequence.slice(steps);
+  const landing = frameAt(index);
+  sequence.push(...landing);
   preparePosters(landing);
   const duration = matchMedia("(prefers-reduced-motion: reduce)").matches || films.length === 1 ? 0 : 2450;
   const start = performance.now();
@@ -147,7 +163,7 @@ function spin() {
     } else {
       frame = landing;
       render(frame);
-      showResult(winner);
+      showResult(lastPick);
     }
   }
   requestAnimationFrame(tick);
@@ -157,6 +173,8 @@ function showResult(film) {
   busy = false;
   $("#help [data-import]").disabled = false;
   document.body.classList.remove("spinning");
+  $("#browse").hidden = films.length < 2;
+  $("#back-to-pick").hidden = film === lastPick;
   $("#result").textContent = film.name;
   if (film.year) {
     const year = document.createElement("span");
@@ -177,8 +195,67 @@ function showResult(film) {
   $("#leave").hidden = false;
 }
 
+// Browsing changes the visible frame only. Only spin() draws from the pool.
+function browseTo(film) {
+  if (busy || films.length < 2 || !film || film.spacer || film === frame[radius]) return;
+  const index = films.indexOf(film);
+  if (index < 0) return;
+  let shift = index - films.indexOf(frame[radius]);
+  if (Math.abs(shift) > films.length / 2) shift -= Math.sign(shift) * films.length;
+  const slide = Math.abs(shift) <= radius;
+  if (slide) {
+    // Rotate card references so the same DOM nodes follow their films across the reel.
+    cards.push(...cards.splice(0, (shift + cards.length) % cards.length));
+  }
+  frame = frameAt(index);
+  preparePosters(frame);
+  render(frame, 0, slide);
+  showResult(film);
+}
+
+function stepBy(direction) {
+  if (!busy && films.length > 1) browseTo(filmAt(films.indexOf(frame[radius]) + direction));
+}
+
+$("#previous").onclick = () => stepBy(-1);
+$("#next").onclick = () => stepBy(1);
+$("#back-to-pick").onclick = () => {
+  browseTo(lastPick);
+  $("#spin").focus({ preventScroll: true });
+};
+document.addEventListener("keydown", event => {
+  if ($("#browse").hidden || $("dialog[open]") || event.altKey || event.ctrlKey || event.metaKey) return;
+  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+  event.preventDefault();
+  stepBy(event.key === "ArrowLeft" ? -1 : 1);
+});
+
+const stage = $(".stage");
+let gesture = null;
+let swiped = false;
+stage.addEventListener("pointerdown", event => {
+  if ($("#browse").hidden || !event.isPrimary || event.button !== 0 || event.target.closest("button")) return;
+  swiped = false;
+  gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  const target = event.target.closest(".card") || stage;
+  target.setPointerCapture(event.pointerId);
+});
+stage.addEventListener("pointercancel", () => { gesture = null; });
+stage.addEventListener("pointerup", event => {
+  if (event.pointerId !== gesture?.id) return;
+  const dx = event.clientX - gesture.x;
+  const dy = event.clientY - gesture.y;
+  gesture = null;
+  swiped = Math.abs(dx) >= 32 && Math.abs(dx) > Math.abs(dy);
+  if (swiped) stepBy(dx < 0 ? 1 : -1);
+});
+$("#reel").addEventListener("click", event => {
+  if (!swiped && !$("#browse").hidden) browseTo(event.target.closest(".card")?.film);
+});
+
 function useList(list, { title = "Your watchlist", detail = count(list.length), leave = "Clear watchlist" } = {}) {
   films = list;
+  lastPick = null;
   picked.clear();
   $("#error").hidden = true;
   const empty = !list.length;
@@ -290,10 +367,17 @@ function displayList() {
   const rows = document.createDocumentFragment();
   for (const film of matches) {
     const row = document.createElement("li");
-    row.textContent = film.rank ? film.rank + ". " + film.name : film.name;
+    const button = document.createElement("button");
+    button.textContent = film.rank ? film.rank + ". " + film.name : film.name;
+    if (film === frame[radius]) button.setAttribute("aria-current", "true");
+    button.onclick = () => {
+      $("#library").close();
+      browseTo(film);
+    };
     const detail = document.createElement("span");
     detail.textContent = (picked.has(film) ? "✓  " : "") + film.year;
-    row.append(detail);
+    button.append(detail);
+    row.append(button);
     rows.append(row);
   }
   $("#films").replaceChildren(rows);
@@ -303,6 +387,7 @@ $("#manage").onclick = () => {
   $("#search").value = "";
   displayList();
   $("#library").showModal();
+  $('#films [aria-current="true"]')?.scrollIntoView({ block: "nearest" });
 };
 $("#search").oninput = displayList;
 $("#reset").onclick = () => {

@@ -10,11 +10,11 @@
   <link rel="icon" href="assets/reel.svg">
   <link rel="preload" href="assets/demo.jpg" as="image">
   <link rel="preload" href="assets/cinema.jpg" as="image" fetchpriority="low">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=browse">
   <script defer src="watchlist.js"></script>
   <script defer src="posters.js"></script>
   <script defer src="catalog/charts.js?v=c1d4d29808b8"></script>
-  <script defer src="app.js?v=category-preview"></script>
+  <script defer src="app.js?v=browse"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -66,9 +66,17 @@
       </button>
     </div>
 
-    <div class="stage" aria-hidden="true">
-      <div id="reel"></div>
+    <div class="stage">
+      <div id="reel" aria-hidden="true"></div>
       <div class="pointer"></div>
+      <div id="browse" role="group" aria-label="Browse movies" hidden>
+        <button id="previous" aria-label="Previous movie" aria-keyshortcuts="ArrowLeft" title="Previous movie (←)">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+        </button>
+        <button id="next" aria-label="Next movie" aria-keyshortcuts="ArrowRight" title="Next movie (→)">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+        </button>
+      </div>
     </div>
 
     <section id="actions" aria-label="Movie picker">
@@ -94,7 +102,7 @@
           <button class="primary" id="spin"><svg class="icon"><use href="#dice"/></svg><span>Spin again</span></button>
           <a class="secondary" id="movie-link" target="_blank" rel="noopener noreferrer">View on Letterboxd<svg class="icon"><use href="#arrow"/></svg></a>
         </div>
-        <p class="hint"><span id="status"></span> <button id="leave"></button></p>
+        <p class="hint"><span id="status"></span> <button id="back-to-pick" hidden>Back to pick</button> <button id="leave"></button></p>
       </div>
       <p role="alert" id="error" hidden></p>
       <noscript><p>Please enable JavaScript to read the CSV and pick a movie.</p></noscript>
@@ -112,6 +120,7 @@
     <button class="dismiss" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button>
     <h2 id="help-heading">How it works</h2>
     <p>Spin the <strong>IMDb Top 100</strong> or use the arrow beside the button to choose a genre’s <strong>Top 50</strong>. Press Spin to pick a film. To use your own watchlist, follow these steps.</p>
+    <p>After a spin, use the arrows, swipe the reel, or select a poster to browse. Open the list above the reel to jump to any film. Browsing keeps your picks unchanged. Choose <strong>Back to pick</strong> to return to the last spin.</p>
     <ol>
       <li><strong>Get your watchlist</strong><p>Use your Letterboxd watchlist export or <a href="https://letterboxd.com/user/exportdata/" target="_blank" rel="noopener noreferrer">download your account data <svg class="icon"><use href="#arrow"/></svg></a>.</p></li>
       <li><strong>Import the CSV</strong><p>Select your watchlist CSV or drop it onto this page. If you downloaded a ZIP, unzip it first and choose <b>watchlist.csv</b>.</p></li>
